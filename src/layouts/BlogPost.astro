@@ -3,61 +3,77 @@ import { getCollection } from "astro:content";
 import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import ColorScript from "../components/ColorScript.astro";
 import Tags from "../components/Tags.astro";
 import getTags from "../scripts/getTags";
 
 const posts = await getCollection("posts");
 const allTags = getTags(posts);
 
-let {
+const {
 	content: { title, description, added, updated, tags, heroImage },
 } = Astro.props;
-
-added = new Date(added).toLocaleDateString(
-	"en-us",
-	{
-		year: "numeric",
-		month: "short",
-		day: "numeric",
-	}
-);
-
-if (updated) {
-	updated = new Date(updated).toLocaleDateString(
-		"en-us",
-		{
-			year: "numeric",
-			month: "short",
-			day: "numeric",
-		}
-	);
-}
+const dateOptions = {
+	year: "numeric",
+	month: "short",
+	day: "numeric",
+} as const;
+const publishedDate = added ? new Date(added) : undefined;
+const updatedDate = updated ? new Date(updated) : undefined;
 ---
 
-<html lang="en-us">
+<html lang="en-us" class="content-document">
 	<BaseHead title={title} description={description} />
 
-	<body>
+	<body class="content-page">
 		<Header />
-		<main>
-			<article>
-				{heroImage && <img width={720} height={360} src={heroImage} alt="" />}
-				<h1 class="article-title">{title}</h1>
-				{updated ?
-					<span><time>{added}</time>, last updated on <time>{updated}</time></span>
-					:
-					<span>{added && <time>{added}</time>}</span>
+		<main class="content-main article-main">
+			<a class="article-back-link" href="/posts">← All posts</a>
+			<article class="article-card">
+				{
+					heroImage && (
+						<img
+							class="article-hero-image"
+							width={720}
+							height={360}
+							src={heroImage}
+							alt=""
+						/>
+					)
 				}
-				<Tags tags={tags} />
-				<hr />
+				<header class="article-header">
+					<h1 class="article-title">{title}</h1>
+					{description && <p class="article-description">{description}</p>}
+					<div class="article-meta">
+						{
+							publishedDate && (
+								<time datetime={added}>
+									{publishedDate.toLocaleDateString("en-US", dateOptions)}
+								</time>
+							)
+						}
+						{
+							updatedDate && (
+								<span>
+									Updated{" "}
+									<time datetime={updated}>
+										{updatedDate.toLocaleDateString("en-US", dateOptions)}
+									</time>
+								</span>
+							)
+						}
+					</div>
+					<div class="article-tags"><Tags tags={tags} /></div>
+				</header>
+				<hr class="article-divider" />
 				<div class="blog-post">
 					<slot />
 				</div>
 			</article>
+			<aside class="article-taxonomy" aria-label="Explore by tag">
+				<h2>Explore by tag</h2>
+				<Tags tags={allTags} />
+			</aside>
 		</main>
-		<Tags tags={allTags} all />
 		<Footer />
-		<ColorScript />
 	</body>
 </html>

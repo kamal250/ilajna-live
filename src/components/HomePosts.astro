@@ -1,28 +1,145 @@
 ---
-import Post from "../components/Post.astro";
-
-const { allPosts } = Astro.props;
-
-//.sort(() => 0.5 - Math.random()).slice(0, 3);
-
-let posts = allPosts
+const { allPosts, tags } = Astro.props;
+const posts = [...allPosts]
 	.sort(
 		(a, b) =>
 			new Date(b.data.updated || b.data.added).valueOf() -
 			new Date(a.data.updated || a.data.added).valueOf(),
 	)
 	.slice(0, 5);
+const postCount = posts.length;
+const tagOrder = ["learning", "advice", "technical", "personal"];
+const sortedTags = [...tags].sort((a, b) => {
+	const aOrder = tagOrder.indexOf(a);
+	const bOrder = tagOrder.indexOf(b);
+	return (
+		(aOrder === -1 ? tagOrder.length : aOrder) -
+			(bOrder === -1 ? tagOrder.length : bOrder) || a.localeCompare(b)
+	);
+});
 ---
 
-<content>
-	<ul class="posts-list">
+<section class="recent-posts" id="writing" aria-labelledby="writing-heading">
+	<div class="posts-heading">
+		<h2 id="writing-heading">Here’s my most recent posts</h2>
+		<span class="post-count" data-post-count role="status" aria-live="polite">
+			Showing {postCount} of {postCount}
+		</span>
+	</div>
+
+	<div
+		class="post-filters"
+		role="group"
+		aria-label="Filter posts by tag"
+		data-post-filters
+	>
+		<button class="tag-filter" type="button" data-tag="all" aria-pressed="true"
+			>All posts</button
+		>
+		{
+			sortedTags.map((tag) => (
+				<button
+					class="tag-filter"
+					type="button"
+					data-tag={tag}
+					aria-pressed="false"
+				>
+					#{tag}
+				</button>
+			))
+		}
+	</div>
+
+	<div class="post-list">
 		{
 			posts.map(
 				({
-					url,
-					data: { description, slug, title, tags, added: date },
-				}) => <Post {url} {description} {date} {slug} {title} {tags} />
+					data: { description, slug, title, tags: postTags, added: date },
+				}) => (
+					<a
+						class="post-card"
+						href={`/post/${slug}/`}
+						data-post-card
+						data-tags={postTags?.join(" ") || ""}
+					>
+						<div class="post-card-heading">
+							<h3>{title}</h3>
+							<time datetime={date}>
+								{new Date(date).toLocaleDateString("en-US", {
+									year: "numeric",
+									month: "short",
+									day: "numeric",
+								})}
+							</time>
+						</div>
+						{description && <p>{description}</p>}
+						{postTags?.length > 0 && (
+							<div class="post-tags" aria-label="Post tags">
+								{postTags.map((tag) => (
+									<span>#{tag}</span>
+								))}
+							</div>
+						)}
+					</a>
+				),
 			)
 		}
-	</ul>
-</content>
+	</div>
+
+	<div class="rss-callout">
+		<p>Prefer reading in your feed reader? You can also subscribe with RSS.</p>
+		<a href="/rss.xml">
+			<svg viewBox="0 0 24 24" aria-hidden="true">
+				<path d="M5 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z" fill="currentColor"
+				></path>
+				<path
+					d="M4 10a10 10 0 0 1 10 10M4 4a16 16 0 0 1 16 16"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"></path>
+			</svg>
+			RSS Feed
+		</a>
+	</div>
+</section>
+
+<script>
+	const filterGroup = document.querySelector<HTMLElement>(
+		"[data-post-filters]",
+	);
+
+	if (filterGroup) {
+		const filterButtons =
+			filterGroup.querySelectorAll<HTMLButtonElement>("button[data-tag]");
+		const postCards =
+			document.querySelectorAll<HTMLElement>("[data-post-card]");
+		const postCount = document.querySelector<HTMLElement>("[data-post-count]");
+		const total = postCards.length;
+
+		filterButtons.forEach((button) => {
+			button.addEventListener("click", () => {
+				const selectedTag = button.dataset.tag;
+				let visibleCount = 0;
+
+				filterButtons.forEach((filterButton) => {
+					filterButton.setAttribute(
+						"aria-pressed",
+						String(filterButton === button),
+					);
+				});
+
+				postCards.forEach((card) => {
+					const cardTags = card.dataset.tags?.split(/\s+/) || [];
+					const matches =
+						selectedTag === "all" || cardTags.includes(selectedTag || "");
+					card.hidden = !matches;
+					if (matches) visibleCount++;
+				});
+
+				if (postCount) {
+					postCount.textContent = `Showing ${visibleCount} of ${total}`;
+				}
+			});
+		});
+	}
+</script>

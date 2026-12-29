@@ -5,10 +5,10 @@ import "../style/global.css";
 import { SITE_TITLE } from "../config";
 
 declare global {
-  interface Window {
-    dataLayer: any[];
-    gtag: (...args: any[]) => void;
-  }
+	interface Window {
+		dataLayer: any[];
+		gtag: (...args: any[]) => void;
+	}
 }
 
 const { title, description, image = "/home-blog-card.png" } = Astro.props;
@@ -21,6 +21,12 @@ const googleTag = import.meta.env.GOOGLETAG;
 	<meta name="viewport" content="width=device-width,initial-scale=1" />
 	<link rel="icon" type="image/svg+xml" href="/favicon.ico" />
 	<meta name="generator" content={Astro.generator} />
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+	<link
+		href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+		rel="stylesheet"
+	/>
 
 	<!-- Primary Meta Tags -->
 	<title>{title}</title>
@@ -53,11 +59,15 @@ const googleTag = import.meta.env.GOOGLETAG;
 	<!-- Sitemap -->
 	<link rel="sitemap" href="/sitemap-index.xml" />
 	<!-- Google tag (gtag.js) -->
-	<script async src={`https://www.googletagmanager.com/gtag/js?id=${googleTag}`}></script>
-	<script is:inline set:html={`
+	<script async src={`https://www.googletagmanager.com/gtag/js?id=${googleTag}`}
+	></script>
+	<script
+		is:inline
+		set:html={`
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', '${googleTag}');
-`}></script>
+`}
+	/>
 </head>

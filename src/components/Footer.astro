@@ -3,12 +3,48 @@ const today = new Date();
 ---
 
 <footer>
-	&copy;{today.getFullYear()} ilajna. <a href="https://github.com/cassidoo/blahg">Shoutout to Cassidy Williams!</a>
+	<div class="site-footer-inner">
+		<p>&copy; {today.getFullYear()} ilajna.</p>
+		<p>
+			Shoutout to
+			<a href="https://github.com/cassidoo/blahg">Cassidy Williams!</a>
+		</p>
+	</div>
 </footer>
 <style>
 	footer {
-		padding: 25px;
-		text-align: center;
-		font-size: 0.8rem;
+		border-top: 1px solid var(--home-outline);
+		background: var(--home-surface-low);
+		font-family: "IBM Plex Mono", monospace;
+		font-size: 0.75rem;
+		color: var(--home-muted);
+	}
+
+	.site-footer-inner {
+		display: flex;
+		max-width: 1088px;
+		margin: 0 auto;
+		padding: 24px 0;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+	}
+
+	.site-footer-inner p {
+		margin: 0;
+	}
+
+	.site-footer-inner a {
+		color: var(--home-primary);
+		text-underline-offset: 4px;
+	}
+
+	@media (max-width: 759px) {
+		.site-footer-inner {
+			flex-direction: column;
+			align-items: flex-start;
+			padding: 20px 24px;
+			gap: 4px;
+		}
 	}
 </style>
