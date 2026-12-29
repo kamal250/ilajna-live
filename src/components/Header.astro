@@ -1,26 +1,160 @@
 ---
-import HeaderLink from "./HeaderLink.astro";
-import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
+const isHomePage = Astro.url.pathname === "/";
+const homeHref = isHomePage ? "#top" : "/";
+const blogHref = isHomePage ? "#writing" : "/posts";
 ---
 
-<header>
-	<div class="header-section">
-		<div class="header-frame">
-			<h1>{SITE_TITLE}</h1>
-			<h2>{SITE_DESCRIPTION}</h2>
-		</div>
+<header class="site-header">
+	<div class="site-header-inner">
+		<a class="site-brand" href={homeHref}>
+			<span class="brand-dot" aria-hidden="true"></span>
+			<span>ilajna.live</span>
+		</a>
+
+		<nav class="desktop-nav" aria-label="Primary navigation">
+			<a href={homeHref} aria-current={isHomePage ? "page" : undefined}>Home</a>
+			<a href={blogHref}>Blog</a>
+			<a
+				href="https://digitalgarden.ilajna.live"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				My Digital Garden
+			</a>
+			<a
+				href="https://resume.ilajna.live"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				My Resume
+			</a>
+			<span class="nav-divider" aria-hidden="true"></span>
+			<a
+				href="https://x.com/joshi_kamal250"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				Twitter
+			</a>
+			<a
+				href="https://www.linkedin.com/in/kamal-joshi-34280431/"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				LinkedIn
+			</a>
+		</nav>
+
+		<button
+			class="mobile-menu-toggle"
+			type="button"
+			aria-expanded="false"
+			aria-controls="mobile-navigation"
+			aria-label="Open navigation menu"
+			data-menu-toggle
+		>
+			<svg class="menu-icon-open" viewBox="0 0 24 24" aria-hidden="true">
+				<path
+					d="M4 6h16M4 12h16M4 18h16"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"></path>
+			</svg>
+			<svg
+				class="menu-icon-close"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+				hidden
+			>
+				<path
+					d="m6 6 12 12M18 6 6 18"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"></path>
+			</svg>
+		</button>
 	</div>
+
+	<nav
+		class="mobile-navigation"
+		id="mobile-navigation"
+		aria-label="Mobile navigation"
+		hidden
+	>
+		<a href={homeHref} aria-current={isHomePage ? "page" : undefined}>Home</a>
+		<a href={blogHref}>Blog</a>
+		<a
+			href="https://digitalgarden.ilajna.live"
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			My Digital Garden
+		</a>
+		<a
+			href="https://resume.ilajna.live"
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			My Resume
+		</a>
+		<div class="mobile-social-links">
+			<a
+				href="https://x.com/joshi_kamal250"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				Twitter
+			</a>
+			<a
+				href="https://www.linkedin.com/in/kamal-joshi-34280431/"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				LinkedIn
+			</a>
+		</div>
+	</nav>
 </header>
-<nav>
-	<HeaderLink href="/">Home</HeaderLink>
-	<HeaderLink href="/posts">Blog</HeaderLink>
-	<HeaderLink href="https://x.com/joshi_kamal250" target="_blank" rel="noopener noreferrer">Twitter</HeaderLink>
-	<HeaderLink href="https://resume.ilajna.live" target="_blank" rel="noopener noreferrer">My Resume</HeaderLink>
-	<HeaderLink href="https://www.linkedin.com/in/kamal-joshi-34280431/" target="_blank" rel="noopener noreferrer">LinkedIn</HeaderLink>
-	<HeaderLink href="https://digitalgarden.ilajna.live" target="_blank" rel="noopener noreferrer">My Digital Garden</HeaderLink>
-</nav>
-<style>
-	h2 {
-		margin: 0.5em 0;
+
+<script>
+	const menuButton =
+		document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+	const mobileNavigation =
+		document.querySelector<HTMLElement>("#mobile-navigation");
+
+	if (menuButton && mobileNavigation) {
+		const openIcon = menuButton.querySelector<SVGElement>(".menu-icon-open");
+		const closeIcon = menuButton.querySelector<SVGElement>(".menu-icon-close");
+
+		const setMenuOpen = (isOpen: boolean) => {
+			menuButton.setAttribute("aria-expanded", String(isOpen));
+			menuButton.setAttribute(
+				"aria-label",
+				isOpen ? "Close navigation menu" : "Open navigation menu",
+			);
+			mobileNavigation.hidden = !isOpen;
+			openIcon?.toggleAttribute("hidden", isOpen);
+			closeIcon?.toggleAttribute("hidden", !isOpen);
+		};
+
+		menuButton.addEventListener("click", () => {
+			setMenuOpen(menuButton.getAttribute("aria-expanded") !== "true");
+		});
+
+		mobileNavigation.querySelectorAll("a").forEach((link) => {
+			link.addEventListener("click", () => setMenuOpen(false));
+		});
+
+		document.addEventListener("keydown", (event) => {
+			if (event.key === "Escape") setMenuOpen(false);
+		});
+
+		window
+			.matchMedia("(min-width: 760px)")
+			.addEventListener("change", (event) => {
+				if (event.matches) setMenuOpen(false);
+			});
 	}
-</style>
+</script>

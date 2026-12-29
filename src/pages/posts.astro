@@ -4,45 +4,52 @@ import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import Post from "../components/Post.astro";
-import ColorScript from "../components/ColorScript.astro";
+import Tags from "../components/Tags.astro";
+import getTags from "../scripts/getTags";
 
 import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
 
-let posts = await getCollection("posts");
-
-posts = posts.sort(
+const posts = (await getCollection("posts")).sort(
 	(a, b) =>
 		new Date(b.data.updated || b.data.added).valueOf() -
 		new Date(a.data.updated || a.data.added).valueOf(),
 );
+const tags = getTags(posts);
 ---
 
 <!doctype html>
-<html lang="en-us">
-	<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	<body>
+<html lang="en-us" class="content-document">
+	<BaseHead title={`Writing | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+	<body class="content-page">
 		<Header />
-		<main>
-			<content>
-				<ul class="posts-list">
-					{
-						posts.map(
-							({
-								url,
-								data: { description, slug, title, tags, added: date },
-							}) => <Post {description} {date} {slug} {title} {tags} />
-						)
-					}
-				</ul>
-			</content>
-
-			<p class="center">
-				You can also <a href="/rss.xml">
-					subscribe with RSS!
-				</a>
+		<main class="content-main archive-main">
+			<header class="archive-heading">
+				<p class="content-eyebrow">From the journal</p>
+				<h1>All posts</h1>
+				<p class="archive-description">
+					Notes, ideas, and useful things I’ve learned along the way.
+				</p>
+				<div class="archive-topic-filter" aria-label="Browse posts by tag">
+					<span class="archive-topic-label">Browse by topic</span>
+					<Tags tags={tags} />
+				</div>
+			</header>
+			<p class="archive-count">{posts.length} posts</p>
+			<ul class="content-post-list">
+				{
+					posts.map(
+						({ data: { description, slug, title, tags, added: date } }) => (
+							<Post {description} {date} {slug} {title} {tags} />
+						),
+					)
+				}
+			</ul>
+			<p class="archive-rss">
+				Prefer reading in your feed reader? <a href="/rss.xml"
+					>Subscribe with RSS.</a
+				>
 			</p>
 		</main>
 		<Footer />
-		<ColorScript />
 	</body>
 </html>
